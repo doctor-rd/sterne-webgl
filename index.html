@@ -67,9 +67,19 @@
       stars = createStars(6.0, 10.0);
       let ctrl = {speed: -0.1, nstars: 8000};
 
+      const channel = new BroadcastChannel('ctrl');
+      channel.onmessage = (event) => {
+        ctrl.speed = event.data.speed;
+        ctrl.nstars = event.data.nstars;
+      };
+
       const gui = new dat.GUI({width: gl.canvas.width, autoPlace: false});
-      gui.add(ctrl, "speed", -1, 1);
-      gui.add(ctrl, "nstars", 100, 40000, 1);
+      gui.add(ctrl, "speed", -1, 1).onChange((newValue) => {
+        channel.postMessage(ctrl);
+      }).listen();
+      gui.add(ctrl, "nstars", 100, 40000, 1).onChange((newValue) => {
+        channel.postMessage(ctrl);
+      }).listen();
       document.body.append(gui.domElement);
 
       let then = 0;
